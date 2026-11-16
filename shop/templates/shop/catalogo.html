@@ -1,18 +1,16 @@
 {% extends 'shop/base.html' %}
 
 {% block content %}
-<div class="container my-4">
-    <h2 class="mb-4">Catálogo de Productos</h2>
+<div class="container my-5">
+    <h1 class="mb-4">Catálogo de Productos</h1>
 
-    <!-- Formulario de Búsqueda y Filtro (Commit 8) -->
+    <!-- Buscador y filtro por línea -->
     <form method="GET" action="" class="mb-4">
         <div class="row g-3">
-            <!-- Búsqueda por nombre -->
             <div class="col-md-5">
                 <input type="text" name="q" class="form-control" placeholder="Buscar producto por nombre..." value="{{ q|default:'' }}">
             </div>
             
-            <!-- Selector de línea -->
             <div class="col-md-5">
                 <select name="linea" class="form-select">
                     <option value="">Todas las líneas</option>
@@ -24,46 +22,48 @@
                 </select>
             </div>
             
-            <!-- Botón de filtrar -->
             <div class="col-md-2">
                 <button type="submit" class="btn btn-primary w-100">Filtrar</button>
             </div>
         </div>
     </form>
 
-    <!-- Listado de Productos -->
-    <div class="row">
+    <!-- Listado de productos -->
+    <div class="row row-cols-1 row-cols-md-3 g-4">
         {% for producto in productos %}
-            <div class="col-md-4 mb-4">
+            <div class="col">
                 <div class="card h-100 shadow-sm">
                     {% if producto.fotografia %}
-                        <img src="{{ producto.fotografia.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 200px; object-fit: cover;">
+                        <img src="{{ producto.fotografia.url }}" class="card-img-top" alt="{{ producto.nombre }}" style="height: 220px; object-fit: cover;">
                     {% else %}
-                        <img src="https://via.placeholder.com/300x200" class="card-img-top" alt="Sin imagen" style="height: 200px; object-fit: cover;">
+                        <img src="https://via.placeholder.com/400x220" class="card-img-top" alt="Sin imagen" style="height: 220px; object-fit: cover;">
                     {% endif %}
                     
                     <div class="card-body d-flex flex-column">
-                        <span class="badge bg-secondary mb-2 align-self-start">{{ producto.linea.nombre }}</span>
+                        <span class="badge bg-secondary align-self-start mb-2">{{ producto.linea.nombre }}</span>
+                        <h5 class="card-title">{{ producto.nombre }}</h5>
+                        <p class="card-text text-muted mb-1">Porciones: {{ producto.porciones }} personas</p>
                         
-                        <!-- Título enlazado a la vista de detalle -->
-                        <h5 class="card-title">
-                            <a href="{% url 'detalle_producto' producto.id %}" class="text-decoration-none text-dark">
-                                {{ producto.nombre }}
-                            </a>
-                        </h5>
+                        {% if producto.apto_celiacos %}
+                            <span class="badge bg-info text-dark align-self-start mb-2">Apto para celíacos</span>
+                        {% endif %}
                         
-                        <p class="card-text text-primary fw-bold mb-3">${{ producto.precio|floatformat:0 }}</p>
+                        <h4 class="text-primary mt-auto mb-3">${{ producto.precio|floatformat:0 }}</h4>
                         
-                        <!-- Botón de detalle al pie de la tarjeta -->
-                        <div class="mt-auto">
-                            <a href="{% url 'detalle_producto' producto.id %}" class="btn btn-outline-primary w-100">Ver detalle</a>
-                        </div>
+                        <!-- Control de stock y estado agotado -->
+                        {% if producto.stock > 0 %}
+                            <p class="small text-success mb-2">Stock disponible: {{ producto.stock }}</p>
+                            <a href="{% url 'detalle_producto' producto.pk %}" class="btn btn-primary w-100">Ver y Encargar</a>
+                        {% else %}
+                            <span class="badge bg-danger w-100 py-2 fs-6 mb-2">Agotado por hoy</span>
+                            <a href="{% url 'detalle_producto' producto.pk %}" class="btn btn-outline-secondary btn-sm w-100">Ver detalle</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         {% empty %}
             <div class="col-12">
-                <div class="alert alert-warning text-center" role="alert">
+                <div class="alert alert-warning text-center">
                     No se encontraron productos disponibles con los criterios seleccionados.
                 </div>
             </div>

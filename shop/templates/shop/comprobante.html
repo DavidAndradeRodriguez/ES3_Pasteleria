@@ -1,0 +1,55 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow border-success">
+                <div class="card-header bg-success text-white text-center py-3">
+                    <h3 class="mb-0">¡Encargo Confirmado!</h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted text-center mb-4">
+                        Guarda este comprobante para presentar al momento de retirar tu pedido.
+                    </p>
+
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Código de Encargo:</strong>
+                            <span class="text-monospace small">{{ encargo.codigo }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Producto:</strong>
+                            <span>{{ encargo.producto.nombre }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Cliente:</strong>
+                            <span>{{ encargo.nombre_cliente }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Cantidad:</strong>
+                            <span>{{ encargo.cantidad }} unidad(es)</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Fecha de retiro:</strong>
+                            <span>{{ encargo.fecha_retiro|date:"d/m/Y" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <strong>Fecha y hora de emisión:</strong>
+                            <span>{{ encargo.fecha_hora|date:"d/m/Y H:i" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between bg-light">
+                            <strong class="fs-5">Total a pagar:</strong>
+                            <strong class="fs-5 text-success">${{ total|floatformat:0 }}</strong>
+                        </li>
+                    </ul>
+
+                    <div class="d-grid">
+                        <a href="{% url 'catalogo' %}" class="btn btn-primary">Volver al Catálogo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
