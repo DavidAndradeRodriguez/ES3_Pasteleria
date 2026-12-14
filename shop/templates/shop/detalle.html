@@ -1,50 +1,45 @@
 {% extends 'shop/base.html' %}
-
 {% block content %}
 <div class="container my-5">
     <div class="row">
-        <!-- Fotografía del producto -->
         <div class="col-md-6">
             {% if producto.fotografia %}
                 <img src="{{ producto.fotografia.url }}" class="img-fluid rounded shadow" alt="{{ producto.nombre }}">
-            {% else %}
-                <img src="https://via.placeholder.com/400" class="img-fluid rounded shadow" alt="Sin imagen">
             {% endif %}
         </div>
-
-        <!-- Información y Formulario -->
         <div class="col-md-6">
             <span class="badge bg-secondary mb-2">{{ producto.linea.nombre }}</span>
             <h1>{{ producto.nombre }}</h1>
             <h3 class="text-primary mb-3">${{ producto.precio|floatformat:0 }}</h3>
-            
             <ul class="list-unstyled mb-4">
                 <li><strong>Porciones:</strong> {{ producto.porciones }} personas</li>
-                <li><strong>Apto para celíacos:</strong> {% if producto.apto_celiacos %} Sí {% else %} No {% endif %}</li>
+                <li><strong>Apto para celíacos:</strong> {% if producto.apto_celiacos %}Sí{% else %}No{% endif %}</li>
                 <li><strong>Stock disponible:</strong> {{ producto.stock }} unidades</li>
             </ul>
-
             <hr>
-
             {% if producto.stock > 0 %}
-                <h4 class="mb-3">Realizar Encargo</h4>
-                <form method="POST" novalidate>
-                    {% csrf_token %}
-                    
-                    {% for field in form %}
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">
-                                    {{ field.errors|striptags }}
-                                </div>
-                            {% endif %}
-                        </div>
-                    {% endfor %}
-
-                    <button type="submit" class="btn btn-success btn-lg w-100">Confirmar Encargo</button>
-                </form>
+                {% if user.is_authenticated %}
+                    <h4 class="mb-3">Realizar Encargo</h4>
+                    <p class="text-muted small">A nombre de: <strong>{{ user.first_name|default:user.username }}</strong> ({{ user.email }})</p>
+                    <form method="POST" novalidate>
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-success btn-lg w-100">Confirmar Encargo</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        <h5>Inicia sesión para encargar</h5>
+                        <p>Para reservar este producto debes ingresar con tu cuenta.</p>
+                        <a href="{% url 'login' %}?next={% url 'detalle_producto' producto.pk %}" class="btn btn-primary me-2">Iniciar sesión</a>
+                        <a href="{% url 'registro' %}?next={% url 'detalle_producto' producto.pk %}" class="btn btn-outline-primary">Registrarse</a>
+                    </div>
+                {% endif %}
             {% else %}
                 <button class="btn btn-secondary btn-lg w-100" disabled>Agotado por hoy</button>
             {% endif %}

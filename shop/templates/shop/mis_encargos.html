@@ -1,0 +1,35 @@
+{% extends 'shop/base.html' %}
+{% block title %}Mis Encargos{% endblock %}
+{% block content %}
+<h1 class="mb-4">Mis Encargos</h1>
+{% if encargos %}
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Fecha de retiro</th>
+                    <th>Total</th>
+                    <th>Comprobante</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for encargo in encargos %}
+                <tr>
+                    <td class="font-monospace small">{{ encargo.codigo }}</td>
+                    <td>{{ encargo.producto.nombre }}</td>
+                    <td>{{ encargo.cantidad }}</td>
+                    <td>{{ encargo.fecha_retiro|date:"d/m/Y" }}</td>
+                    <td class="fw-bold text-success">${{ encargo.total|floatformat:0 }}</td>
+                    <td><a href="{% url 'comprobante_encargo' encargo.codigo %}" class="btn btn-sm btn-primary">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info">Aún no tienes encargos registrados.</div>
+{% endif %}
+{% endblock %}
